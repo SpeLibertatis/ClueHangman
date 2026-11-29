@@ -53,3 +53,26 @@ The prototype opens in two-team mode. Before a comparison, open **Game setup**, 
 - After either a win or a loss, the game shows the answer and the configured discussion prompt.
 
 Words with a matching entry in `config.mjs` use the corresponding illustration and prompt. Words without a configured illustration use the decorative picture. Set **Round art** to **Classic Hangman** to use custom miss-stage images from the original game.
+
+## Lesson packs and embed events
+
+Link to `?pack=daniel` or use it as the iframe URL. Publish additional packs as
+`packs/<id>.json` in the Hangman repository. Pack IDs use lowercase letters,
+numbers, and hyphens. See [Daniel's pack](packs/daniel.json) for a complete
+example. Each entry has a unique `word`, an optional `prompt`, and optional
+`stages` containing four `{image, alt}` entries. Image paths are relative to
+the pack JSON directory. The four stages appear at the start, after two guesses,
+after four guesses, and when the round ends. A missing pack falls back to the
+default game with a visible message.
+
+To receive results, include the exact origin of the host page as the
+URL-encoded `parentOrigin`. The game sends a version 1 `round-complete` message
+once per finished round, with `pack`, `round`, `result` (`solved` or `missed`),
+`answer`, `misses`, `scores`, and `winner`. The winner is a zero-based team index
+or null. Scores are null in whole-class mode. Round numbering starts over when
+the player starts a new match.
+
+See [embed-test.html](embed-test.html) and [embed-test.mjs](embed-test.mjs) for a
+working example. For a separate host site, change `gameUrl` to the published
+Hangman URL and keep the origin and window checks in the message listener.
+Direct links require only the pack ID. No credentials or server are required.

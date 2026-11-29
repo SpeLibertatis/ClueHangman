@@ -9,7 +9,8 @@
 </head>
 <body>
   <main>
-    <header><h1>Clue Hangman</h1><button id="setup-open">Game setup</button></header>
+    <header><h1>Clue Hangman</h1><button id="setup-open" disabled>Game setup</button></header>
+    <p id="pack-status" role="status" hidden></p>
     <section class="scoreboard" aria-label="Scoreboard">
       <div id="team-0"><span></span><strong></strong></div>
       <div id="team-1"><span></span><strong></strong></div>
@@ -63,6 +64,7 @@
           <path data-stage="5" d="M166 131l-24 35"/>
           <path data-stage="6" d="M166 131l24 35"/>
         </svg>
+        <img id="pack-stage" alt="" hidden>
         <img id="stage" alt="" hidden>
       </div>
       <div class="puzzle">

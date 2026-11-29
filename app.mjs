@@ -1,4 +1,5 @@
 import { pictureStage } from './clues.mjs';
+import { loadPack, readOptions, roundMessage } from './integration.mjs';
 import defaults from './config.mjs';
 import { alphabet, guess, maxMisses, parseWords, startRound } from './game.mjs';
 
@@ -16,6 +17,11 @@ const stage = element('stage');
 let activeStage = '';
 let names = defaults.teams.slice();
 let wordList = parseWords(defaults.words.join('\n'));
+let clues = defaults.clues;
+let pack = null;
+let parentOrigin = null;
+const packImage = element('pack-stage');
+let packImageSource = '';
 let scores;
 let remainingWords;
 let round;
@@ -41,15 +47,32 @@ stage.addEventListener('error', () => {
   drawing.removeAttribute('hidden');
 });
 
+packImage.addEventListener('load', () => {
+  if (!packImageSource || packImage.src !== packImageSource) return;
+  picture.setAttribute('hidden', '');
+  packImage.hidden = false;
+});
+
 function renderArt(clue) {
+  const level = pictureStage(round.used.size, round.result);
+  const custom = artMode === 'clue' ? clue?.stages?.[level] : null;
+  if ((custom?.image ?? '') !== packImageSource) {
+    packImageSource = custom?.image ?? '';
+    packImage.hidden = true;
+    if (custom) {
+      packImage.alt = custom.alt;
+      packImage.src = custom.image;
+    } else {
+      packImage.removeAttribute('src');
+    }
+  }
   if (artMode !== 'classic') {
     stage.hidden = true;
     drawing.setAttribute('hidden', '');
     activeStage = '';
     stage.removeAttribute('src');
-    picture.removeAttribute('hidden');
-    const id = artMode === 'clue' && clue ? clue.picture : 'decorative';
-    const level = pictureStage(round.used.size, round.result);
+    picture.toggleAttribute('hidden', !packImage.hidden);
+    const id = artMode === 'clue' && clue?.picture ? clue.picture : 'decorative';
     for (const group of pictureGroups) {
       group.toggleAttribute('hidden', group.dataset.picture !== id);
       for (const layer of group.querySelectorAll('[data-reveal]')) {
@@ -60,7 +83,7 @@ function renderArt(clue) {
       ? 'Decorative picture, detail ' + level + ' of 3'
       : clue.descriptions[level];
     picture.setAttribute('aria-label', text);
-    return text;
+    return custom?.alt ?? text;
   }
 
   picture.setAttribute('hidden', '');
@@ -80,7 +103,7 @@ function renderArt(clue) {
 }
 
 function render() {
-  const clue = defaults.clues[round.word];
+  const clue = clues[round.word];
   const pictureDescription = renderArt(clue);
   scoreboard.hidden = players === 'class';
   for (const [index, name] of names.entries()) {
@@ -134,10 +157,15 @@ function render() {
 }
 
 function play(letter) {
-  if (!guess(round, scores, letter)) return;
+  if (!round || !guess(round, scores, letter)) return;
   const hadFocus = document.activeElement === keys.get(letter);
   render();
-  if (round.result) element('next').focus();
+  if (round.result) {
+    element('next').focus();
+    if (parentOrigin && window.parent !== window) {
+      window.parent.postMessage(roundMessage({ round, roundNumber, players, scores, pack }), parentOrigin);
+    }
+  }
   else if (hadFocus) [...keys.values()].find(button => !button.disabled)?.focus();
 }
 
@@ -160,6 +188,7 @@ function startMatch() {
 for (const letter of alphabet) {
   const button = document.createElement('button');
   button.textContent = letter;
+  button.disabled = true;
   button.addEventListener('click', () => play(letter));
   keys.set(letter, button);
   element('keyboard').append(button);
@@ -211,4 +240,25 @@ element('settings').addEventListener('submit', event => {
   keys.get('A').focus();
 });
 
-startMatch();
+async function initialize() {
+  const status = element('pack-status');
+  try {
+    ({ pack, parentOrigin } = readOptions(location.search));
+    if (pack) {
+      status.hidden = false;
+      status.textContent = 'Loading lesson pack…';
+      const lesson = await loadPack(pack);
+      wordList = lesson.words;
+      clues = lesson.clues;
+      status.textContent = lesson.title;
+    }
+  } catch {
+    pack = null;
+    status.hidden = false;
+    status.textContent = 'Lesson pack unavailable. Playing with the default words.';
+  }
+  startMatch();
+  element('setup-open').disabled = false;
+}
+
+initialize();
