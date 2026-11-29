@@ -1,4 +1,4 @@
-# Team Hangman
+# Clue Hangman
 
 Two teams play on one shared screen. Teams alternate letter guesses and the team that reveals the last letter scores a point. Six misses end the round without a point. The first turn alternates each round. Entries are drawn randomly without replacement until the list runs out.
 
@@ -41,4 +41,15 @@ stages: [
 
 ## Verify locally
 
-Run `node --test` to check the scoring and word rules. Serve the directory with `python -m http.server 8000` and visit `http://localhost:8000/` to play.
+Run `node game.test.mjs` and `node clues.test.mjs` to check scoring, word rules, and picture reveal timing. Serve the directory with `python -m http.server 8000` and visit `http://localhost:8000/` to play.
+
+## Illustrated-clue classroom prototype
+
+The prototype opens in two-team mode. Before a comparison, open **Game setup**, choose **Whole class**, and set **Round art** to **Decorative picture** or **Illustrated clue**. Use one sample word per match to control which word appears. The sample words are Lighthouse and Windmill.
+
+- Ask the class to talk briefly about each new detail before making another guess. Both modes show a new detail after guesses two and four and complete the scene when a round finishes. Keep discussion time comparable between rounds.
+- From the back row, check whether the word board, remaining guesses, and letter marks are readable. Count distinct contributors. Ask which detail helped a guess and which round students would replay.
+- With another group, swap which word gets clue art and which mode goes first. Try team turns separately.
+- After either a win or a loss, the game shows the answer and the configured discussion prompt.
+
+Words with a matching entry in `config.mjs` use the corresponding illustration and prompt. Words without a configured illustration use the decorative picture. Set **Round art** to **Classic Hangman** to use custom miss-stage images from the original game.

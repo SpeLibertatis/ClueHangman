@@ -1,3 +1,4 @@
+import { pictureStage } from './clues.mjs';
 import defaults from './config.mjs';
 import { alphabet, guess, maxMisses, parseWords, startRound } from './game.mjs';
 
@@ -5,6 +6,12 @@ const element = id => document.getElementById(id);
 const keys = new Map();
 const dialog = element('setup');
 const drawing = element('drawing');
+const picture = element('picture');
+const pictureGroups = picture.querySelectorAll('[data-picture]');
+const scoreboard = document.querySelector('.scoreboard');
+const teamFields = [element('name-0').parentElement, element('name-1').parentElement];
+let artMode = 'clue';
+let players = 'teams';
 const stage = element('stage');
 let activeStage = '';
 let names = defaults.teams.slice();
@@ -27,28 +34,55 @@ if (defaults.background) {
 stage.addEventListener('load', () => {
   if (!activeStage || stage.src !== activeStage) return;
   stage.hidden = false;
-  drawing.hidden = true;
+  drawing.setAttribute('hidden', '');
 });
 stage.addEventListener('error', () => {
   stage.hidden = true;
-  drawing.hidden = false;
+  drawing.removeAttribute('hidden');
 });
 
-function renderArt() {
+function renderArt(clue) {
+  if (artMode !== 'classic') {
+    stage.hidden = true;
+    drawing.setAttribute('hidden', '');
+    activeStage = '';
+    stage.removeAttribute('src');
+    picture.removeAttribute('hidden');
+    const id = artMode === 'clue' && clue ? clue.picture : 'decorative';
+    const level = pictureStage(round.used.size, round.result);
+    for (const group of pictureGroups) {
+      group.toggleAttribute('hidden', group.dataset.picture !== id);
+      for (const layer of group.querySelectorAll('[data-reveal]')) {
+        layer.classList.toggle('visible', Number(layer.dataset.reveal) <= level);
+      }
+    }
+    const text = id === 'decorative'
+      ? 'Decorative picture, detail ' + level + ' of 3'
+      : clue.descriptions[level];
+    picture.setAttribute('aria-label', text);
+    return text;
+  }
+
+  picture.setAttribute('hidden', '');
+  drawing.toggleAttribute('hidden', !stage.hidden);
   for (const part of drawing.querySelectorAll('[data-stage]')) {
     part.classList.toggle('visible', Number(part.dataset.stage) <= round.misses);
   }
   const path = defaults.stages[round.misses];
   const source = path ? asset(path) : '';
-  if (source === activeStage) return;
+  if (source === activeStage) return '';
   activeStage = source;
   stage.hidden = true;
-  drawing.hidden = false;
+  drawing.removeAttribute('hidden');
   if (source) stage.src = source;
   else stage.removeAttribute('src');
+  return '';
 }
 
 function render() {
+  const clue = defaults.clues[round.word];
+  const pictureDescription = renderArt(clue);
+  scoreboard.hidden = players === 'class';
   for (const [index, name] of names.entries()) {
     const card = element(`team-${index}`);
     card.querySelector('span').textContent = name;
@@ -57,10 +91,17 @@ function render() {
   }
 
   element('round').textContent = `Round ${roundNumber}`;
-  element('status').textContent = {
-    solved: `${names[round.turn]} scores!`,
-    missed: 'Out of guesses.',
-  }[round.result] ?? `${names[round.turn]}’s turn`;
+  let status = players === 'class' ? 'Choose a letter' : 'Turn · ' + names[round.turn];
+  if (round.result === 'solved') {
+    status = players === 'class' ? 'Solved!' : names[round.turn] + ' scores!';
+  } else if (round.result === 'missed') {
+    status = 'Out of guesses.';
+  }
+  element('status').textContent = status + (pictureDescription && !round.result
+    ? ' · ' + pictureDescription : '');
+  element('discussion').textContent = round.result
+    ? [round.word, clue?.prompt].filter(Boolean).join(' · ')
+    : '';
   element('misses').textContent = `Misses ${round.misses} / ${maxMisses}`;
 
   const board = element('word');
@@ -90,7 +131,6 @@ function render() {
     button.classList.toggle('miss', used && !round.word.includes(letter));
   }
   element('next').disabled = !round.result;
-  renderArt();
 }
 
 function play(letter) {
@@ -135,7 +175,13 @@ element('next').addEventListener('click', () => {
   nextRound();
   keys.get('A').focus();
 });
+element('players').addEventListener('change', () => {
+  teamFields.forEach(field => field.hidden = element('players').value === 'class');
+});
 element('setup-open').addEventListener('click', () => {
+  element('art').value = artMode;
+  element('players').value = players;
+  teamFields.forEach(field => field.hidden = players === 'class');
   names.forEach((name, index) => element(`name-${index}`).value = name);
   element('words').value = wordList.join('\n');
   element('words').removeAttribute('aria-invalid');
@@ -157,6 +203,8 @@ element('settings').addEventListener('submit', event => {
     return;
   }
   names = defaults.teams.map((name, index) => element(`name-${index}`).value.trim() || name);
+  players = element('players').value;
+  artMode = element('art').value;
   wordList = parseWords(input.value);
   dialog.close();
   startMatch();

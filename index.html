@@ -4,19 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A shared-screen word game for two teams.">
-  <title>Team Hangman</title>
+  <title>Clue Hangman</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <main>
-    <header><h1>Team Hangman</h1><button id="setup-open">Game setup</button></header>
+    <header><h1>Clue Hangman</h1><button id="setup-open">Game setup</button></header>
     <section class="scoreboard" aria-label="Scoreboard">
       <div id="team-0"><span></span><strong></strong></div>
       <div id="team-1"><span></span><strong></strong></div>
     </section>
     <section class="board" aria-label="Play area">
-      <div class="scene" aria-hidden="true">
-        <svg id="drawing" viewBox="0 0 240 210" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+      <div class="scene">
+        <svg id="picture" viewBox="0 0 360 240" role="img" aria-label="Clue picture">
+          <rect width="360" height="240" fill="#263956"/>
+          <circle cx="279" cy="52" r="24" fill="#fee0a1"/>
+          <path d="M0 173Q69 109 133 155T267 162Q315 146 360 169V240H0Z" fill="#395676"/>
+          <g data-picture="lighthouse">
+            <g data-reveal="1"><path d="M170 85L360 32V117Z" fill="#ffe6a2" opacity=".75"/></g>
+            <g data-reveal="2">
+              <path d="M130 183L144 81H182L197 183Z" fill="#ffe8c9"/>
+              <path d="M139 115H187L191 144H135Z" fill="#f07f70"/>
+              <path d="M139 83V63H186V83Z" fill="#ffd481"/>
+            </g>
+            <g data-reveal="3">
+              <path d="M134 64L162 42L191 64Z" fill="#f07f70"/>
+              <path d="M0 194Q67 183 142 195T276 193T360 191V240H0Z" fill="#5786a4"/>
+              <path d="M265 206H314L303 220H275Z" fill="#ffe8c9"/>
+            </g>
+          </g>
+          <g data-picture="windmill">
+            <g data-reveal="1">
+              <path d="M160 84L118 42L109 51L152 94L109 135L118 144L162 101L204 144L213 135L170 93L213 51L204 42Z" fill="#ffe6a2"/>
+            </g>
+            <g data-reveal="2">
+              <path d="M131 184L144 93H177L191 184Z" fill="#cfa486"/>
+              <path d="M137 91L161 68L185 91Z" fill="#f07f70"/>
+              <circle cx="161" cy="94" r="9" fill="#ffd481"/>
+              <path d="M157 183V151H170V183Z" fill="#594657"/>
+            </g>
+            <g data-reveal="3">
+              <path d="M0 196Q67 179 146 197T281 194T360 190V240H0Z" fill="#8b744d"/>
+              <path d="M50 227l-8-22m8 22l10-23m24 23l-8-22m8 22l10-23m148 23l-8-22m8 22l10-23m24 23l-8-22m8 22l10-23" stroke="#ffe19b" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </g>
+          <g data-picture="decorative">
+            <g data-reveal="1"><path d="M55 116L96 53L135 116Z" fill="#f07f70"/></g>
+            <g data-reveal="2"><circle cx="174" cy="130" r="38" fill="#8cc5d9"/></g>
+            <g data-reveal="3"><path d="M222 154L259 112L300 155L258 193Z" fill="#ffe6a2"/></g>
+          </g>
+        </svg>
+        <svg aria-hidden="true" hidden id="drawing" viewBox="0 0 240 210" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
           <path d="M38 184h111M67 184V24h99v24M67 58l34-34"/>
           <circle data-stage="1" cx="166" cy="67" r="18"/>
           <path data-stage="2" d="M166 85v46"/>
@@ -32,6 +70,7 @@
         <p id="status" role="status"></p>
         <div id="word" role="img"></div>
         <p id="misses"></p>
+        <p id="discussion"></p>
       </div>
     </section>
     <section class="controls" aria-label="Guesses">
@@ -39,14 +78,23 @@
       <button id="next" class="primary" disabled>Next round</button>
     </section>
     <details><summary>How to play</summary>
-      <p>Teams alternate letter guesses. The team that reveals the final letter earns a point. Six misses end the round with no point. The starting team alternates each round.</p>
+      <p>In team play, teams alternate letter guesses. The team that reveals the final letter earns a point. Six misses end the round with no point. The starting team alternates each round. In whole-class play, discuss each picture detail together before calling another letter. Picture rounds reveal a detail after every two guesses and show the complete scene when the round ends.</p>
     </details>
-    <noscript>Enable JavaScript to play Team Hangman.</noscript>
+    <noscript>Enable JavaScript to play Clue Hangman.</noscript>
   </main>
   <dialog id="setup" aria-labelledby="setup-title">
     <form id="settings" novalidate>
       <h2 id="setup-title">Game setup</h2>
       <p>Starting a new match resets the scores.</p>
+      <label>Players <select id="players">
+        <option value="teams">Two teams</option>
+        <option value="class">Whole class</option>
+      </select></label>
+      <label>Round art <select id="art">
+        <option value="clue">Illustrated clue</option>
+        <option value="decorative">Decorative picture</option>
+        <option value="classic">Classic Hangman</option>
+      </select></label>
       <label>First team <input id="name-0" maxlength="32" required></label>
       <label>Second team <input id="name-1" maxlength="32" required></label>
       <label>Word list <textarea id="words" rows="7" aria-describedby="word-help error" required></textarea></label>

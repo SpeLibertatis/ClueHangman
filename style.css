@@ -107,3 +107,21 @@ small { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   [data-stage] { transition: none; }
 }
+
+select { display: block; width: 100%; margin-top: .25rem; padding: .55rem; font: inherit; color: var(--paper); background: var(--panel); border: 1px solid var(--line); border-radius: .3rem; }
+.scene { aspect-ratio: 3 / 2; width: min(100%, 21rem); }
+#picture { display: block; border-radius: .55rem; overflow: hidden; }
+[data-reveal] { opacity: 0; transition: opacity .3s ease-out; }
+[data-reveal].visible { opacity: 1; }
+#misses { font-size: 1.25rem; font-weight: 750; }
+#discussion { margin: .45rem 0 0; min-height: 3em; color: var(--gold); }
+.tile { width: clamp(1.4rem, 3vw, 2rem); font-size: clamp(1.15rem, 3vw, 1.6rem); }
+@media (min-width: 601px) {
+  .board { grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.15fr); }
+}
+@media (max-width: 600px) {
+  .scene { width: min(100%, 13rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { transition: none; }
+}
