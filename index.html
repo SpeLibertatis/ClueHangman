@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A shared-screen word game for two teams.">
+  <title>Team Hangman</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header><h1>Team Hangman</h1><button id="setup-open">Game setup</button></header>
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div id="team-0"><span></span><strong></strong></div>
+      <div id="team-1"><span></span><strong></strong></div>
+    </section>
+    <section class="board" aria-label="Play area">
+      <div class="scene" aria-hidden="true">
+        <svg id="drawing" viewBox="0 0 240 210" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+          <path d="M38 184h111M67 184V24h99v24M67 58l34-34"/>
+          <circle data-stage="1" cx="166" cy="67" r="18"/>
+          <path data-stage="2" d="M166 85v46"/>
+          <path data-stage="3" d="M166 96l-27 22"/>
+          <path data-stage="4" d="M166 96l27 22"/>
+          <path data-stage="5" d="M166 131l-24 35"/>
+          <path data-stage="6" d="M166 131l24 35"/>
+        </svg>
+        <img id="stage" alt="" hidden>
+      </div>
+      <div class="puzzle">
+        <p id="round"></p>
+        <p id="status" role="status"></p>
+        <div id="word" role="img"></div>
+        <p id="misses"></p>
+      </div>
+    </section>
+    <section class="controls" aria-label="Guesses">
+      <div id="keyboard" aria-label="Letters"></div>
+      <button id="next" class="primary" disabled>Next round</button>
+    </section>
+    <details><summary>How to play</summary>
+      <p>Teams alternate letter guesses. The team that reveals the final letter earns a point. Six misses end the round with no point. The starting team alternates each round.</p>
+    </details>
+    <noscript>Enable JavaScript to play Team Hangman.</noscript>
+  </main>
+  <dialog id="setup" aria-labelledby="setup-title">
+    <form id="settings" novalidate>
+      <h2 id="setup-title">Game setup</h2>
+      <p>Starting a new match resets the scores.</p>
+      <label>First team <input id="name-0" maxlength="32" required></label>
+      <label>Second team <input id="name-1" maxlength="32" required></label>
+      <label>Word list <textarea id="words" rows="7" aria-describedby="word-help error" required></textarea></label>
+      <small id="word-help">One word or phrase per line. Use A–Z, spaces, numbers, apostrophes or hyphens.</small>
+      <p id="error" role="alert"></p>
+      <div class="actions"><button id="cancel" type="button">Cancel</button><button class="primary">Start new match</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
